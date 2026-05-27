@@ -4,18 +4,16 @@ import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="RetailPulse", layout="wide")
 
-# Title
 st.title("RetailPulse – AI Retail Analytics")
 
-# Sidebar
+# Sidebar navigation
 st.sidebar.title("Navigation")
 page = st.sidebar.radio("Go to", ["Overview", "Forecast", "Customers"])
 
-# Dummy data (replace later)
-data = pd.DataFrame({
-    "Day": list(range(1, 11)),
-    "Sales": [100, 120, 90, 140, 160, 130, 170, 180, 150, 200]
-})
+# Load data
+forecast = pd.read_csv("data/forecast.csv")
+segments = pd.read_csv("data/segments.csv")
+churn = pd.read_csv("data/churn.csv")
 
 # ---------------- OVERVIEW ----------------
 if page == "Overview":
@@ -30,26 +28,27 @@ if page == "Overview":
 
     st.subheader("Sales Trend")
 
+    # Simple trend chart using forecast data
+    forecast["date"] = pd.to_datetime(forecast["date"])
+
     fig, ax = plt.subplots()
-    ax.plot(data["Day"], data["Sales"])
-    ax.set_title("Daily Sales")
+    ax.plot(forecast["date"], forecast["predicted_sales"])
+    ax.set_title("Sales Trend")
     st.pyplot(fig)
 
 # ---------------- FORECAST ----------------
 elif page == "Forecast":
     st.header("Demand Forecast")
 
-    st.subheader("Next 10 Days Prediction")
-    st.line_chart(data.set_index("Day"))
-
-    st.info("Prophet / LSTM model output will be connected here")
+    forecast["date"] = pd.to_datetime(forecast["date"])
+    st.line_chart(forecast.set_index("date"))
 
 # ---------------- CUSTOMERS ----------------
 elif page == "Customers":
     st.header("Customer Insights")
 
     st.subheader("Customer Segments")
-    st.write("Segmentation chart will be added")
+    st.bar_chart(segments["segment"].value_counts())
 
-    st.subheader("Churn Prediction")
-    st.write("At-risk customers will be shown here")
+    st.subheader("Churn Risk Data")
+    st.dataframe(churn)
